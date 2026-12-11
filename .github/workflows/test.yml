@@ -20,7 +20,7 @@ jobs:
       DB_PASSWORD: test_only
       TEST_PASSWORD: test-only-123456
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'

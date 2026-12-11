@@ -1,6 +1,7 @@
 """Run only on a fresh test database with three accounts named after their roles."""
 import os, subprocess, tempfile, secrets
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from json import dumps
 from pathlib import Path
 from urllib.parse import urlencode
@@ -29,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not request("students",student)
     assert "Uji &lt;Satu&gt;" in request("students",q="A001")
     assert "ganda" in request("students",student)
-    basic=dict(student_id="1",tanggal=date.today().isoformat())
+    basic=dict(student_id="1",tanggal=datetime.now(ZoneInfo("Asia/Jakarta")).date().isoformat())
     assert not request("attendance",dict(**basic,kegiatan="Sekolah",status="Hadir"))
     assert not request("tahfiz",dict(**basic,surah="Al-Falaq",awal="1",akhir="5",jenis="Ziyadah",mutu="Lancar"))
     grade=dict(**basic,pelajaran="Fikih",ujian="UTS",nilai="85")
