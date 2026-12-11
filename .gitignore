@@ -1,0 +1,8 @@
+.env*
+*.log
+*.sql.gz
+*.bak
+*.sock
+vendor/
+.idea/
+.vscode/

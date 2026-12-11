@@ -1,0 +1,34 @@
+name: PHP and MySQL
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mysql:8.4
+        ports: ['3306:3306']
+        env:
+          MYSQL_DATABASE: pesantren
+          MYSQL_USER: pondok
+          MYSQL_PASSWORD: test_only
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+        options: --health-cmd="mysqladmin ping -h127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PASSWORD: test_only
+      TEST_PASSWORD: test-only-123456
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql
+      - run: |
+          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+          MYSQL_PWD="$DB_PASSWORD" mysql -h127.0.0.1 -upondok pesantren < schema.sql
+          for role in Admin Pengajar Bendahara; do
+            echo "$TEST_PASSWORD" | php bin/user.php "$role" "$role"
+          done
+          python3 tests/smoke.py
